@@ -1,0 +1,132 @@
+.admin-employees {
+  display: grid;
+  gap: 20px;
+  max-width: 1250px;
+}
+
+.admin-employees-header h1 {
+  margin: 0 0 6px;
+}
+
+.admin-employees-header p,
+.admin-employees-action-note {
+  margin: 0;
+  color: var(--admin-muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.admin-employees-toolbar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(180px, 240px)) auto;
+  align-items: end;
+  gap: 12px;
+}
+
+.admin-employees-clear {
+  justify-self: start;
+}
+
+.admin-employees-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--admin-muted);
+  font-size: 0.8rem;
+}
+
+.admin-employees-summary p {
+  margin: 0;
+}
+
+.admin-employee-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 180px;
+}
+
+.admin-employee-identity > span:last-child {
+  display: grid;
+  gap: 3px;
+}
+
+.admin-employee-identity small {
+  color: var(--admin-muted);
+  font-size: 0.72rem;
+}
+
+.admin-employee-avatar {
+  display: grid;
+  flex: 0 0 38px;
+  place-items: center;
+  height: 38px;
+  border-radius: 50%;
+  background: #f1eadb;
+  color: var(--admin-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.admin-employee-username {
+  white-space: nowrap;
+}
+
+.admin-employee-role,
+.admin-employee-status {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.admin-employee-role {
+  background: #eef2ec;
+  color: #244b39;
+}
+
+.admin-employee-role--owner {
+  background: #f6ead0;
+  color: #765517;
+}
+
+.admin-employee-role--admin {
+  background: #e9edf6;
+  color: #334f7c;
+}
+
+.admin-employee-status--active {
+  background: #e8f3eb;
+  color: #205b3c;
+}
+
+.admin-employee-status--deactivated {
+  background: #fbeae7;
+  color: #9f3328;
+}
+
+.admin-employee-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 250px;
+}
+
+.admin-employee-no-actions {
+  color: var(--admin-muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 800px) {
+  .admin-employees-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-employees-summary {
+    flex-direction: column;
+    gap: 4px;
+  }
+}

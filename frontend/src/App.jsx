@@ -46,6 +46,7 @@ import MemberCardPage from './pages/customer/MemberCardPage.jsx'
 import OrderHistoryPage from './pages/customer/OrderHistoryPage.jsx'
 import OrderDetailPage from './pages/customer/OrderDetailPage.jsx'
 import FavoritesPage from './pages/customer/FavoritesPage.jsx'
+import AdminEmployees from './pages/admin/AdminEmployees.jsx'
 
 import ProtectedRoute from './auth/ProtectedRoute.jsx'
 
@@ -69,8 +70,7 @@ function App() {
         <Route path="orders" element={<AdminOrders />} />
         <Route path="products" element={<AdminProducts />} />
         <Route path="customers" element={<AdminCustomers />} />
-        {/* Replace this placeholder with the team's Employee Management page. */}
-        <Route path="employees" element={<AdminPlaceholder title="Employee Management" />} />
+        <Route path="employees" element={<AdminEmployees />} />
         <Route path="loyalty" element={<AdminLoyalty />} />
         <Route path="community" element={<AdminCommunity />} />
         <Route path="community/triviaquestions" element={<TriviaQuestionBank />} />
