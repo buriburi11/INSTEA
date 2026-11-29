@@ -146,17 +146,19 @@ function Events() {
                         <button
                             type="button"
                             className={view === 'list' ? 'active' : ''}
+                            aria-pressed={view === 'list'}
                             onClick={() => setView('list')}
-                        >
+                            >
                             ☰ List
-                        </button>
+                            </button>
 
                         <button
-                            type="button"
-                            className={view === 'calendar' ? 'active' : ''}
-                            onClick={() => setView('calendar')}
+                        type="button"
+                        className={view === 'calendar' ? 'active' : ''}
+                        aria-pressed={view === 'calendar'}
+                        onClick={() => setView('calendar')}
                         >
-                            ▦ Calendar
+                        ▦ Calendar
                         </button>
                     </div>
                 </div>
@@ -164,12 +166,13 @@ function Events() {
                 <div className="events-filters">                                                                                {/* ------- CATEGORY FILTERS ------- */}
                     {categories.map(item => (
                         <button
-                            key={item}
-                            type="button"
-                            className={category === item ? 'active' : ''}
-                            onClick={() => setCategory(item)}
+                        key={item}
+                        type="button"
+                        className={category === item ? 'active' : ''}
+                        aria-pressed={category === item}
+                        onClick={() => setCategory(item)}
                         >
-                            {item}
+                        {item}
                         </button>
                     ))}
                 </div>

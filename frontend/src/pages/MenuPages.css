@@ -940,3 +940,8 @@
   background: #1f4335;
   color: #fffdf8;
 }
+
+.addon-row input:focus-visible {
+  outline: 3px solid #c2a066;
+  outline-offset: 3px;
+}

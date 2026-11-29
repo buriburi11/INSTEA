@@ -66,18 +66,29 @@
     margin: 0 0 28px;
 }
 
-.about-main-text button {
-    background-color: #1F3B2E;
+.about-menu-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #1f3b2e;
     color: #ffffff;
-    border: none;
+    border: 1px solid #1f3b2e;
     border-radius: 9px;
     padding: 14px 22px;
     font-size: 14px;
     font-weight: 600;
-    cursor: default;
-    opacity: 1;
+    text-decoration: none;
+    cursor: pointer;
 }
 
+.about-menu-link:hover {
+    background-color: #315746;
+}
+
+.about-menu-link:focus-visible {
+    outline: 3px solid #c2a066;
+    outline-offset: 3px;
+}
 .about-main-image img {
     width: 100%;
     height: 440px;
