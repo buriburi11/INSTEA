@@ -10,7 +10,7 @@ export const locations = [
   {
     id: 'loc-downtown',
     name: 'INSTEA Downtown',
-    address: '123 Tea Leaf Way, Sacramento, CA 95814',
+    address: '908 J Street, Sacramento, CA 95814',
     phone: '(555) 010-0142',
     isOpen: true,
     estimatedPickupTime: '10 min',

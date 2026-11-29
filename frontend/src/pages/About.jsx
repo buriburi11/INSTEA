@@ -4,6 +4,7 @@
 
 import aboutImage from "../assets/INSTEA HOME PLACEHOLDER.jpg";
 import "./About.css";
+import { Link } from 'react-router';
 
 // ========================
 //    ABOUT PAGE CONTENT
@@ -29,9 +30,9 @@ function About() {
                             holding the whole plant.
                         </p>
 
-                        <button type="button" disabled>
+                        <Link to="/menu" className="about-menu-link">
                             Taste the menu
-                        </button>
+                        </Link>
                     </div>
 
                     <div className="about-main-image">                                                                            {/* Right: About image */}

@@ -431,3 +431,8 @@
     width: 145px;
   }
 }
+
+.customer-auth-checkbox input:focus-visible {
+  outline: 3px solid #c2a066;
+  outline-offset: 3px;
+}

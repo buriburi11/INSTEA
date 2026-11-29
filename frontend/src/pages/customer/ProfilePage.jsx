@@ -225,7 +225,13 @@ function Toggle({ title, description, checked, onChange }) {
         <small>{description}</small>
       </span>
 
-      <input type="checkbox" checked={checked} onChange={onChange} />
+     <input
+  type="checkbox"
+  role="switch"
+  aria-label={title}
+  checked={checked}
+  onChange={onChange}
+/>
 
       <span className="profile-toggle-switch" aria-hidden="true">
         <span />

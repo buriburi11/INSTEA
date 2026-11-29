@@ -4,6 +4,7 @@
 
 import { locations } from '../data/locations';
 import './Locations.css';
+import { Link } from 'react-router';
 
 // ==================
 //    LOCATION LIST
@@ -65,14 +66,24 @@ function Locations() {
                                 </div>
 
                                 <div className="location-card-actions">
-                                    <button type="button" disabled>
-                                        Order here
-                                    </button>
+                                <Link
+                                    to="/menu"
+                                    aria-label={`Order from ${location.name}`}
+                                >
+                                    Order here
+                                </Link>
 
-                                    <button type="button" disabled>
-                                        Directions
-                                    </button>
-                                </div>
+                                <a
+                                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                                        location.address,
+                                    )}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label={`Get directions to ${location.name} in a new tab`}
+                                >
+                                    Directions
+                                </a>
+                            </div>
                             </article>
                         ))}
                     </div>

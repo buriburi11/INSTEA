@@ -315,7 +315,9 @@
    ===================== */
 
 .event-card-link {
-  display: contents;
+  display: block;
+  height: 100%;
+  border-radius: 18px;
   color: inherit;
   text-decoration: none;
 }
@@ -345,4 +347,20 @@
     line-height: 1.4;
     cursor: pointer;
     overflow-wrap: anywhere;
+}
+
+.event-card-link .event-card {
+  box-sizing: border-box;
+  height: 100%;
+}
+
+.events-calendar-event:focus-visible {
+  outline: 3px solid #c2a066;
+  outline-offset: 3px;
+}
+
+.events-view-toggle button:focus-visible,
+.events-filters button:focus-visible {
+    outline: 3px solid #c2a066;
+    outline-offset: 3px;
 }
