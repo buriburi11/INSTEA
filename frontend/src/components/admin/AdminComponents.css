@@ -46,7 +46,7 @@
 .admin-table th {
   padding-block: 10px;
   background: var(--admin-background, #faf6ee);
-  color: var(--admin-muted, #6b7169);
+  color: var(--admin-muted, #62695f);
   font-size: 0.75rem;
   font-weight: 600;
   white-space: nowrap;
@@ -75,7 +75,7 @@
 
 .admin-table .admin-table__message {
   padding: 36px 20px;
-  color: var(--admin-muted, #6b7169);
+  color: var(--admin-muted, #62695f);
   text-align: center;
 }
 
@@ -118,7 +118,7 @@
 }
 
 .admin-field__control::placeholder {
-  color: #748096;
+  color: #626e82;
   opacity: 1;
 }
 
@@ -145,7 +145,7 @@ textarea.admin-field__control {
 }
 
 .admin-field__hint {
-  color: var(--admin-muted, #6b7169);
+  color: var(--admin-muted, #62695f);
 }
 
 .admin-field__error {

@@ -108,7 +108,6 @@ export default function AdminCustomers() {
           type="search"
           ref={searchRef}
           label="Search customer accounts"
-          hideLabel
           placeholder="Search by name, email, phone or member #"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -117,7 +116,6 @@ export default function AdminCustomers() {
         <AdminFormField
           as="select"
           label="Filter by account status"
-          hideLabel
           value={statusFilter}
           onChange={(event) => setStatusFilter(event.target.value)}
           disabled={request.status !== 'ready'}

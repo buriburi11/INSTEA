@@ -239,8 +239,8 @@ export default function AdminProducts() {
       <header className="admin-products-header">
         <h1 id="admin-products-heading">Menu</h1>
         <div className="admin-products-tools">
-          <AdminFormField ref={searchRef} type="search" label="Search products" hideLabel placeholder="Search products" value={query} onChange={(event) => setQuery(event.target.value)} disabled={request.status !== 'ready'} />
-          <AdminFormField as="select" className="admin-products-sort" label="Sort products by" hideLabel value={sort} onChange={(event) => setSort(event.target.value)} disabled={request.status !== 'ready'}>
+          <AdminFormField ref={searchRef} type="search" label="Search products" placeholder="Search products" value={query} onChange={(event) => setQuery(event.target.value)} disabled={request.status !== 'ready'} />
+          <AdminFormField as="select" className="admin-products-sort" label="Sort products by" value={sort} onChange={(event) => setSort(event.target.value)} disabled={request.status !== 'ready'}>
             <option value="name-asc">Name: A–Z</option>
             <option value="name-desc">Name: Z–A</option>
             <option value="category-asc">Category</option>

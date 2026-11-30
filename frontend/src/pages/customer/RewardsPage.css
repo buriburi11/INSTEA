@@ -112,7 +112,7 @@
 }
 
 .rewards-balance span {
-  color: #bc9141;
+  color: #d9b974;
   font-size: 1rem;
   font-style: italic;
 }
@@ -269,6 +269,12 @@
 .rewards-week.current {
   border-color: #bc9141;
   background: #f2ead9;
+}
+
+.rewards-week-date {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 
 .rewards-week.treat {

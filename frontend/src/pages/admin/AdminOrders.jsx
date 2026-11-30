@@ -176,7 +176,6 @@ export default function AdminOrders() {
           type="search"
           ref={searchRef}
           label="Search orders"
-          hideLabel
           placeholder="Search order # or customer"
           value={query}
           disabled={request.status !== 'ready'}
