@@ -67,7 +67,8 @@ export default function RewardsPage() {
     }
   })
   const [copied, setCopied] = useState(false)
-  const [activeTab, setActiveTab] = useState('Rewards wallet')
+  const [selection, setSelection] = useState({ tab: 'Rewards wallet', wasLoading: false })
+  const activeTab = selection.tab
   const [transactions, setTransactions] = useState(null)
   const [historyError, setHistoryError] = useState('')
   const [stamps, setStamps] = useState(null)
@@ -102,6 +103,25 @@ export default function RewardsPage() {
     }
   }, [customer.id])
 
+  const requestStatusByTab = {
+    'Leaves history': historyError ? 'error' : transactions === null ? 'loading' : 'loaded',
+    'Stamp cards': stampsError ? 'error' : stamps === null ? 'loading' : 'loaded',
+  }
+  const activeRequestStatus = requestStatusByTab[activeTab]
+  const loading = activeRequestStatus === 'loading'
+  // Announce completion only if this visit to the tab showed the loading message.
+  const statusMessage = loading
+    ? `Loading ${activeTab.toLowerCase()}…`
+    : selection.wasLoading && activeRequestStatus === 'loaded'
+      ? `${activeTab} loaded.`
+      : ''
+
+  function selectTab(tab) {
+    if (tab === activeTab || !readyTabs.has(tab)) return
+
+    setSelection({ tab, wasLoading: requestStatusByTab[tab] === 'loading' })
+  }
+
   // Auth supplies mock customer data today. Keep missing/invalid balances distinct
   // from zero so progress and redemption never imply a balance we don't know.
   const leaves = Number.isFinite(customer.rewardLeaves) && customer.rewardLeaves >= 0
@@ -126,7 +146,7 @@ export default function RewardsPage() {
   }
 
   return (
-    <main className="rewards-page">
+    <div className="rewards-page">
       <div className="rewards-container">
         <p className="rewards-eyebrow">My rewards</p>
         <h1>{fullName}</h1>
@@ -236,12 +256,20 @@ export default function RewardsPage() {
               type="button"
               className={tab === activeTab ? 'active' : ''}
               aria-pressed={tab === activeTab}
-              onClick={() => readyTabs.has(tab) && setActiveTab(tab)}
+              onClick={() => selectTab(tab)}
             >
               {tab}
             </button>
           ))}
         </nav>
+
+        <p
+          className={loading ? 'rewards-section rewards-muted' : 'rewards-sr-only'}
+          role="status"
+          aria-atomic="true"
+        >
+          {statusMessage}
+        </p>
 
         {/* ------- CHECK-INS & STREAKS TAB ------- */}
         {activeTab === 'Check-ins & streaks' && (
@@ -249,7 +277,7 @@ export default function RewardsPage() {
             <CheckInCalendar />
             <CheckInStreaks
               currentStreak={currentStreak}
-              onViewRewards={() => setActiveTab('Rewards wallet')}
+              onViewRewards={() => selectTab('Rewards wallet')}
             />
           </div>
         )}
@@ -260,17 +288,13 @@ export default function RewardsPage() {
             <p className="rewards-section" role="alert">{historyError}</p>
           ) : transactions ? (
             <LeavesHistory transactions={transactions} available={leaves} expiring={expiringLeaves} />
-          ) : (
-            <p className="rewards-section rewards-muted">Loading leaves history…</p>
-          ))}
+          ) : null)}
 
         {/* ------- STAMP CARDS TAB ------- */}
         {activeTab === 'Stamp cards' &&
           (stampsError ? (
             <p className="rewards-section" role="alert">{stampsError}</p>
-          ) : !stamps ? (
-            <p className="rewards-section rewards-muted">Loading stamp cards…</p>
-          ) : (
+          ) : stamps ? (
             <>
               <section className="rewards-section" aria-label="Stamp cards">
                 {stamps.cards.length === 0 ? (
@@ -314,14 +338,13 @@ export default function RewardsPage() {
                 )}
               </section>
             </>
-          ))}
+          ) : null)}
 
         {activeTab === 'Rewards wallet' && (
           <>
-            {/* ------- READY TO USE ------- */}
-            {/* TODO: "Apply at checkout" has no handler yet; it should attach the voucher to the cart. */}
-            <section className="rewards-section" aria-labelledby="ready-heading">
-              <h2 id="ready-heading">Ready to use</h2>
+            {/* ------- VOUCHERS & OFFERS ------- */}
+            <section className="rewards-section" aria-labelledby="offers-heading">
+              <h2 id="offers-heading">Vouchers &amp; offers</h2>
               <div className="rewards-ready">
                 <article className="rewards-card rewards-offer">
                   <p className="rewards-eyebrow">Reward milestone</p>
@@ -329,9 +352,17 @@ export default function RewardsPage() {
                   <p className="rewards-muted">
                     Valid for any size Botanical Cold Brew, Cloud Matcha, or Classic Milk Tea.
                   </p>
-                  <button type="button" className="rewards-dark-button">
+                  <button
+                    type="button"
+                    className="rewards-unavailable-button"
+                    disabled
+                    aria-describedby="voucher-availability"
+                  >
                     <Ticket size={16} aria-hidden="true" /> Apply at checkout
                   </button>
+                  <p id="voucher-availability" className="rewards-small">
+                    Applying this voucher at checkout is currently unavailable.
+                  </p>
                   <p className="rewards-small">Expires Dec 31</p>
                 </article>
 
@@ -353,7 +384,6 @@ export default function RewardsPage() {
             </section>
 
             {/* ------- REDEEM TEA LEAVES ------- */}
-            {/* TODO: Redeem buttons have no handler yet; redeeming needs a backend call that deducts leaves. */}
             <section className="rewards-section" aria-labelledby="redeem-heading">
               <div className="rewards-section-top">
                 <h2 id="redeem-heading">Redeem Tea Leaves</h2>
@@ -361,6 +391,9 @@ export default function RewardsPage() {
                   Balance <strong>{leaves === null ? 'Unavailable' : leaves.toLocaleString()}</strong>
                 </span>
               </div>
+              <p id="redemption-availability" className="rewards-small">
+                Redeeming Tea Leaves is currently unavailable.
+              </p>
               <ul className="rewards-card rewards-redeem-list">
                 {redeemOptions.map((option) => {
                   const locked = leaves === null || option.cost > leaves
@@ -380,9 +413,10 @@ export default function RewardsPage() {
                       </div>
                       <button
                         type="button"
-                        className={locked ? 'rewards-redeem-locked' : 'rewards-dark-button'}
-                        disabled={locked}
+                        className="rewards-unavailable-button"
+                        disabled
                         aria-label={`Redeem ${option.name}`}
+                        aria-describedby="redemption-availability"
                       >
                         {locked && <Lock size={13} aria-hidden="true" />} Redeem
                       </button>
@@ -407,6 +441,6 @@ export default function RewardsPage() {
           </>
         )}
       </div>
-    </main>
+    </div>
   )
 }
