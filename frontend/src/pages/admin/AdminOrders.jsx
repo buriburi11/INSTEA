@@ -188,7 +188,7 @@ export default function AdminOrders() {
       {request.status === 'loading' && <p className="admin-orders-message" role="status">Loading orders…</p>}
       {request.status === 'error' && (
         <div className="admin-orders-message">
-          <p role="alert">{request.error}</p>
+          <p className="admin-error" role="alert">{request.error}</p>
           <AdminButton variant="secondary" onClick={retry}>Try again</AdminButton>
         </div>
       )}

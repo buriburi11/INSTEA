@@ -86,8 +86,8 @@ export default function AdminRoles() {
         Administrator access to Dashboard overview and Roles &amp; permissions is required and cannot be removed.
       </p>
       <p className="admin-roles-note" id="admin-restricted-roles-note">Regular Customers and Loyalty Members have no admin-console access. Staff cannot manage roles and permissions.</p>
-      {storageWarning && <p role="alert">{storageWarning}</p>}
-      {feedback.message && <p role={feedback.error ? 'alert' : 'status'}>{feedback.message}</p>}
+      {storageWarning && <p className="admin-error" role="alert">{storageWarning}</p>}
+      {feedback.message && <p className={feedback.error ? 'admin-error' : undefined} role={feedback.error ? 'alert' : 'status'}>{feedback.message}</p>}
       {dirty && <p className="admin-roles-note">Unsaved changes</p>}
       <AdminTable caption="Role permission matrix" hideCaption columns={columns} rows={adminPermissionAreas} />
     </section>
