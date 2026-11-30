@@ -86,6 +86,7 @@ describe('admin customer accounts', () => {
     expect(screen.getByRole('status')).toHaveTextContent('No customers match your search or filter.')
     expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+    expect(screen.getByRole('searchbox')).toHaveFocus()
     expect(screen.getByRole('button', { name: 'View Alex Rivera' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Alex Rivera' })).toBeInTheDocument()
   })

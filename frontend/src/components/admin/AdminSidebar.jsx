@@ -74,7 +74,11 @@ export default function AdminSidebar({ collapsed, onToggle }) {
             end={end}
             title={collapsed ? label : undefined}
             aria-label={label}
-            onClick={() => setMobileOpen(false)}
+            onClick={() => {
+              // The selected link is hidden when the mobile menu closes.
+              if (mobileOpen) document.getElementById('admin-main-content')?.focus()
+              setMobileOpen(false)
+            }}
             className={({ isActive }) =>
               `admin-sidebar__link${isActive ? ' admin-sidebar__link--active' : ''}`
             }

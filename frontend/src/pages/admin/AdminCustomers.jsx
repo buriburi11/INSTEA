@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Gift, KeyRound, UserRoundCheck, UserRoundX } from 'lucide-react'
 import AdminTable from '../../components/admin/AdminTable.jsx'
 import AdminFormField from '../../components/admin/AdminFormField.jsx'
@@ -29,6 +29,7 @@ export default function AdminCustomers() {
   const [request, setRequest] = useState({ status: 'loading', customers: [], error: '' })
   const [attempt, setAttempt] = useState(0)
   const [query, setQuery] = useState('')
+  const searchRef = useRef(null)
   const [statusFilter, setStatusFilter] = useState('all')
   const [selectedId, setSelectedId] = useState(null)
 
@@ -105,6 +106,7 @@ export default function AdminCustomers() {
       <div className="admin-customers-toolbar">
         <AdminFormField
           type="search"
+          ref={searchRef}
           label="Search customer accounts"
           hideLabel
           placeholder="Search by name, email, phone or member #"
@@ -130,7 +132,7 @@ export default function AdminCustomers() {
         <div className="admin-customers-results">
           <p aria-live="polite">{visibleCustomers.length} {visibleCustomers.length === 1 ? 'account' : 'accounts'}</p>
           {(query || statusFilter !== 'all') && (
-            <AdminButton variant="secondary" size="compact" onClick={() => { setQuery(''); setStatusFilter('all') }}>
+            <AdminButton variant="secondary" size="compact" onClick={() => { setQuery(''); setStatusFilter('all'); searchRef.current?.focus() }}>
               Clear filters
             </AdminButton>
           )}

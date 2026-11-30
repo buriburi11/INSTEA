@@ -29,6 +29,14 @@ function previewRole(role) {
 beforeEach(() => localStorage.clear())
 
 describe('Employee Management navigation', () => {
+  it('offers a keyboard skip link that focuses main content', () => {
+    renderAdmin()
+    const skip = screen.getByRole('link', { name: 'Skip to main content' })
+    expect(skip).toHaveAttribute('href', '#admin-main-content')
+    fireEvent.click(skip)
+    expect(screen.getByRole('main')).toHaveFocus()
+  })
+
   it('toggles the mobile navigation disclosure and closes it after selecting a page', () => {
     renderAdmin()
     // jsdom does not apply viewport media queries; exercise disclosure behavior
@@ -41,6 +49,16 @@ describe('Employee Management navigation', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Employee Management' }))
     expect(screen.getByRole('heading', { name: 'Employee Management' })).toBeInTheDocument()
     expect(menu).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByRole('main')).toHaveFocus()
+  })
+
+  it('keeps focus in the page when the current mobile navigation item is selected again', () => {
+    renderAdmin('/admin/employees')
+    fireEvent.click(screen.getByText('Menu', { selector: 'button' }))
+    const link = screen.getByRole('link', { name: 'Employee Management' })
+    link.focus()
+    fireEvent.click(link)
+    expect(screen.getByRole('main')).toHaveFocus()
   })
 
   it('opens the placeholder page with the existing active sidebar styling', () => {

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import AdminSidebar from '../components/admin/AdminSidebar.jsx'
 import AdminFormField from '../components/admin/AdminFormField.jsx'
@@ -15,6 +15,13 @@ function AdminShell() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const { role, changeRole, can } = useAdminPermissions()
   const { pathname } = useLocation()
+  const mainRef = useRef(null)
+  const previousPath = useRef(pathname)
+
+  useEffect(() => {
+    if (previousPath.current !== pathname) mainRef.current?.focus()
+    previousPath.current = pathname
+  }, [pathname])
   const route = Object.keys(adminRoutePermissions).find((path) =>
     pathname === path || (path !== '/admin' && pathname.startsWith(`${path}/`)),
   )
@@ -25,6 +32,9 @@ function AdminShell() {
     <div
       className={`admin-shell${sidebarCollapsed ? ' admin-shell--collapsed' : ''}`}
     >
+      <a className="admin-shell__skip-link" href="#admin-main-content" onClick={() => mainRef.current?.focus()}>
+        Skip to main content
+      </a>
       {/* Shared navigation for all administrator pages. */}
       <AdminSidebar
         collapsed={sidebarCollapsed}
@@ -53,7 +63,7 @@ function AdminShell() {
           </div>
         </header>
 
-        <main className="admin-shell__content">
+        <main id="admin-main-content" ref={mainRef} tabIndex={-1} className="admin-shell__content">
           <p className="admin-shell__preview-note">Mock role preview. Switch roles above to check access; refresh returns to Administrator.</p>
           {permitted ? <Outlet /> : (
             <section className="admin-shell__restricted" aria-labelledby="admin-restricted-heading">

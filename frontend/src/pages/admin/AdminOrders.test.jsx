@@ -92,6 +92,7 @@ describe('admin orders', () => {
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'no-such-order' } })
     expect(screen.getByRole('status')).toHaveTextContent('No orders match your search.')
     fireEvent.click(screen.getByRole('button', { name: 'Clear search' }))
+    expect(screen.getByRole('searchbox')).toHaveFocus()
     expect(screen.getByRole('button', { name: 'View order ord-1006' })).toBeInTheDocument()
   })
 

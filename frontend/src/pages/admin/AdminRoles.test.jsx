@@ -45,6 +45,17 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks())
 
 describe('roles and permissions matrix', () => {
+  it('restores focus to the changed checkbox after saving permissions', () => {
+    renderPage()
+    const checkbox = screen.getByRole('checkbox', { name: 'Manager: Menu management' })
+    fireEvent.click(checkbox)
+    const save = screen.getByRole('button', { name: 'Save Permissions' })
+    save.focus()
+    fireEvent.click(save)
+    expect(save).toBeDisabled()
+    expect(checkbox).toHaveFocus()
+  })
+
   it.each([['loyalty-member', 'Loyalty Member'], ['regular-customer', 'Regular Customer']])('locks all permissions off for %s, including previously saved grants', (role, label) => {
     const permissions = createDefaultAdminPermissions()
     for (const area of adminPermissionAreas) permissions[role][area.id] = true

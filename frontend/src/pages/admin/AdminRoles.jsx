@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LockKeyhole } from 'lucide-react'
 import AdminTable from '../../components/admin/AdminTable.jsx'
 import AdminButton from '../../components/admin/AdminButton.jsx'
@@ -13,6 +13,18 @@ export default function AdminRoles() {
   const [feedback, setFeedback] = useState({ message: '', error: false })
   const dirty = JSON.stringify(draft) !== JSON.stringify(permissions)
   const mayEdit = can('roles.manage')
+  const lastEditedRef = useRef(null)
+  const restoreFocusRef = useRef(false)
+
+  useEffect(() => {
+    if (!restoreFocusRef.current) return
+    restoreFocusRef.current = false
+    const checkbox = lastEditedRef.current
+    const target = checkbox?.isConnected && !checkbox.disabled
+      ? checkbox
+      : document.getElementById('admin-main-content')
+    target?.focus()
+  }, [permissions])
 
   function changePermission(role, permission, checked) {
     if (!mayEdit || isRequiredAdministratorPermission(role, permission) || isRestrictedRolePermission(role, permission)) return
@@ -22,7 +34,10 @@ export default function AdminRoles() {
 
   function save() {
     const result = savePermissions(draft)
-    if (result.success) setDraft(result.permissions)
+    if (result.success) {
+      restoreFocusRef.current = true
+      setDraft(result.permissions)
+    }
     setFeedback({ message: result.success ? 'Permissions saved for this browser.' : result.error, error: !result.success })
   }
 
@@ -47,7 +62,10 @@ export default function AdminRoles() {
             disabled={!mayEdit || required || restricted}
             title={required ? 'Required administrator access' : restricted ? 'This permission is unavailable for this role' : undefined}
             aria-describedby={required ? 'admin-required-permissions-note' : restricted ? 'admin-restricted-roles-note' : undefined}
-            onChange={(event) => changePermission(role.id, area.id, event.target.checked)}
+            onChange={(event) => {
+              lastEditedRef.current = event.currentTarget
+              changePermission(role.id, area.id, event.target.checked)
+            }}
           />
         )
       },
