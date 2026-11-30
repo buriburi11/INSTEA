@@ -1,13 +1,18 @@
-import { useState } from 'react'
-import { Outlet, useLocation } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { Navigate, Outlet, useLocation } from 'react-router'
 import AdminSidebar from '../components/admin/AdminSidebar.jsx'
 import AdminFormField from '../components/admin/AdminFormField.jsx'
 import AdminPermissionsProvider from '../auth/AdminPermissionsProvider.jsx'
 import useAdminPermissions from '../auth/useAdminPermissions.js'
 import { adminRoles, adminRoutePermissions } from '../data/adminPermissions.js'
+import { readStaffSession } from '../services/staffSessionService.js'
 import './AdminLayout.css'
 
 export default function AdminLayout() {
+  const location = useLocation()
+  if (!readStaffSession()) {
+    return <Navigate to="/staff-portal" replace state={{ from: location.pathname, signInRequired: true }} />
+  }
   return <AdminPermissionsProvider><AdminShell /></AdminPermissionsProvider>
 }
 
@@ -15,6 +20,13 @@ function AdminShell() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const { role, changeRole, can } = useAdminPermissions()
   const { pathname } = useLocation()
+  const mainRef = useRef(null)
+  const previousPath = useRef(pathname)
+
+  useEffect(() => {
+    if (previousPath.current !== pathname) mainRef.current?.focus()
+    previousPath.current = pathname
+  }, [pathname])
   const route = Object.keys(adminRoutePermissions).find((path) =>
     pathname === path || (path !== '/admin' && pathname.startsWith(`${path}/`)),
   )
@@ -25,6 +37,9 @@ function AdminShell() {
     <div
       className={`admin-shell${sidebarCollapsed ? ' admin-shell--collapsed' : ''}`}
     >
+      <a className="admin-shell__skip-link" href="#admin-main-content" onClick={() => mainRef.current?.focus()}>
+        Skip to main content
+      </a>
       {/* Shared navigation for all administrator pages. */}
       <AdminSidebar
         collapsed={sidebarCollapsed}
@@ -53,12 +68,13 @@ function AdminShell() {
           </div>
         </header>
 
-        <main className="admin-shell__content">
-          <p className="admin-shell__preview-note">Mock role preview. Switch roles above to check access; refresh returns to Administrator.</p>
+        <main id="admin-main-content" ref={mainRef} tabIndex={-1} className="admin-shell__content">
+          <p className="admin-shell__preview-note">Mock role preview. Switch roles above to check access; your selection stays for this tab until sign-out.</p>
           {permitted ? <Outlet /> : (
             <section className="admin-shell__restricted" aria-labelledby="admin-restricted-heading">
               <h1 id="admin-restricted-heading">Access restricted</h1>
               <p>Your preview role does not have permission to access this page.</p>
+              <a href="/">Return to customer site</a>
             </section>
           )}
         </main>

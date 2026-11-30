@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
+import { saveStaffSession } from '../../services/staffSessionService.js'
 import { Link, MemoryRouter, Route, Routes } from 'react-router'
 import AdminLayout from '../../layouts/AdminLayout.jsx'
 import AdminPlaceholder from '../../pages/admin/AdminPlaceholder.jsx'
@@ -29,6 +30,38 @@ function previewRole(role) {
 beforeEach(() => localStorage.clear())
 
 describe('Employee Management navigation', () => {
+  it('offers a keyboard skip link that focuses main content', () => {
+    renderAdmin()
+    const skip = screen.getByRole('link', { name: 'Skip to main content' })
+    expect(skip).toHaveAttribute('href', '#admin-main-content')
+    fireEvent.click(skip)
+    expect(screen.getByRole('main')).toHaveFocus()
+  })
+
+  it('toggles the mobile navigation disclosure and closes it after selecting a page', () => {
+    renderAdmin()
+    // jsdom does not apply viewport media queries; exercise disclosure behavior
+    // directly, and review the narrow-screen presentation in a browser.
+    const menu = screen.getByText('Menu', { selector: 'button' })
+    expect(menu).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(menu)
+    expect(menu).toHaveAttribute('aria-expanded', 'true')
+    expect(menu.closest('aside')).toHaveClass('admin-sidebar--mobile-open')
+    fireEvent.click(screen.getByRole('link', { name: 'Employee Management' }))
+    expect(screen.getByRole('heading', { name: 'Employee Management' })).toBeInTheDocument()
+    expect(menu).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByRole('main')).toHaveFocus()
+  })
+
+  it('keeps focus in the page when the current mobile navigation item is selected again', () => {
+    renderAdmin('/admin/employees')
+    fireEvent.click(screen.getByText('Menu', { selector: 'button' }))
+    const link = screen.getByRole('link', { name: 'Employee Management' })
+    link.focus()
+    fireEvent.click(link)
+    expect(screen.getByRole('main')).toHaveFocus()
+  })
+
   it('opens the placeholder page with the existing active sidebar styling', () => {
     renderAdmin()
     const link = screen.getByRole('link', { name: 'Employee Management' })
@@ -91,4 +124,10 @@ describe('Employee Management navigation', () => {
     previewRole('staff')
     expect(screen.getByRole('heading', { name: 'Employee Management' })).toBeInTheDocument()
   })
+})
+
+// Page tests exercise signed-in behavior; guard tests cover unsigned visits.
+beforeEach(() => {
+  sessionStorage.clear()
+  saveStaffSession()
 })

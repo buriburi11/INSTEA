@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { AdminPermissionsContext } from './AdminPermissionsContext.js'
+import { readStaffSession, saveStaffSession } from '../services/staffSessionService.js'
 import { adminRoles } from '../data/adminPermissions.js'
 import { hasAdminPermission, readAdminPermissions, saveAdminPermissions } from '../services/adminPermissionService.js'
 
 export default function AdminPermissionsProvider({ children }) {
   const [settings, setSettings] = useState(readAdminPermissions)
-  // Explicit preview selector, independent of customer login. Refresh returns to
-  // Administrator so a role preview cannot lock the demonstrator out of the matrix.
-  const [role, setRole] = useState('administrator')
+  // Keep the preview role across refreshes; customer login is independent.
+  const [role, setRole] = useState(() => readStaffSession()?.role ?? 'administrator')
 
   function can(permission) {
     return hasAdminPermission(settings.permissions, role, permission)
@@ -21,7 +21,7 @@ export default function AdminPermissionsProvider({ children }) {
   }
 
   function changeRole(nextRole) {
-    if (adminRoles.some((entry) => entry.id === nextRole)) setRole(nextRole)
+    if (adminRoles.some((entry) => entry.id === nextRole) && saveStaffSession(nextRole)) setRole(nextRole)
   }
 
   return (

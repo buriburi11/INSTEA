@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
+import { saveStaffSession } from '../../services/staffSessionService.js'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { products, PRODUCT_IMAGE_PLACEHOLDER } from '../../data/products.js'
 import { getProducts } from '../../services/productService.js'
@@ -35,6 +36,14 @@ beforeEach(() => {
 })
 
 describe('admin menu products', () => {
+  it('returns focus to search after clearing a filter', async () => {
+    await loadPage()
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'no match' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Clear search' }))
+    expect(screen.getByRole('searchbox')).toHaveFocus()
+    expect(screen.getByRole('searchbox')).toHaveValue('')
+  })
+
   it('applies search and sorting to the deactivated list', async () => {
     getProducts.mockResolvedValue([
       { id: 'a', name: 'Tea A', price: 10, available: false },
@@ -190,12 +199,14 @@ describe('admin menu products', () => {
     expect(productRow('Jasmine Green Tea').getByText('Unavailable')).toBeInTheDocument()
     expect(within(screen.getByRole('table', { name: 'Menu products' })).queryByRole('button', { name: 'Edit Jasmine Green Tea' })).not.toBeInTheDocument()
     expect(within(screen.getByRole('table', { name: 'Deactivated products' })).getByRole('button', { name: 'Edit Jasmine Green Tea' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Edit Jasmine Green Tea' })).toHaveFocus()
     expect(screen.getByRole('button', { name: 'Deactivate Jasmine Green Tea' })).toBeDisabled()
     expect(products[0].available).toBe(true)
     fireEvent.click(screen.getByRole('button', { name: 'Edit Jasmine Green Tea' }))
     fireEvent.change(screen.getByRole('combobox', { name: 'Availability' }), { target: { value: 'available' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
     expect(productRow('Jasmine Green Tea').getByText('Available')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Edit Jasmine Green Tea' })).toHaveFocus()
     expect(within(screen.getByRole('table', { name: 'Menu products' })).getByRole('button', { name: 'Edit Jasmine Green Tea' })).toBeInTheDocument()
     expect(within(screen.getByRole('table', { name: 'Deactivated products' })).queryByRole('button', { name: 'Edit Jasmine Green Tea' })).not.toBeInTheDocument()
   })
@@ -238,4 +249,10 @@ describe('admin menu products', () => {
     await loadPage()
     expect(screen.queryByRole('button', { name: 'Edit Temporary name' })).not.toBeInTheDocument()
   })
+})
+
+// Page tests exercise signed-in behavior; guard tests cover unsigned visits.
+beforeEach(() => {
+  sessionStorage.clear()
+  saveStaffSession()
 })

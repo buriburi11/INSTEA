@@ -130,6 +130,7 @@ export default function AdminOrders() {
   const [request, setRequest] = useState({ status: 'loading', orders: [], error: '' })
   const [attempt, setAttempt] = useState(0)
   const [query, setQuery] = useState('')
+  const searchRef = useRef(null)
   const [selectedId, setSelectedId] = useState(null)
 
   useEffect(() => {
@@ -173,8 +174,8 @@ export default function AdminOrders() {
         <h1 id="admin-orders-heading">Orders</h1>
         <AdminFormField
           type="search"
+          ref={searchRef}
           label="Search orders"
-          hideLabel
           placeholder="Search order # or customer"
           value={query}
           disabled={request.status !== 'ready'}
@@ -186,14 +187,14 @@ export default function AdminOrders() {
       {request.status === 'loading' && <p className="admin-orders-message" role="status">Loading orders…</p>}
       {request.status === 'error' && (
         <div className="admin-orders-message">
-          <p role="alert">{request.error}</p>
+          <p className="admin-error" role="alert">{request.error}</p>
           <AdminButton variant="secondary" onClick={retry}>Try again</AdminButton>
         </div>
       )}
       {request.status === 'ready' && visibleOrders.length === 0 && (
         <div className="admin-orders-message">
           <p role="status">{request.orders.length ? 'No orders match your search.' : 'No orders yet.'}</p>
-          {query && <AdminButton variant="secondary" size="compact" onClick={() => setQuery('')}>Clear search</AdminButton>}
+          {query && <AdminButton variant="secondary" size="compact" onClick={() => { setQuery(''); searchRef.current?.focus() }}>Clear search</AdminButton>}
         </div>
       )}
       {request.status === 'ready' && visibleOrders.length > 0 && (

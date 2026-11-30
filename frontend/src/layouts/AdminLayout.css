@@ -5,7 +5,7 @@
   --admin-background: #faf6ee;
   --admin-sidebar: #1e3d30;
   --admin-text: #263c31;
-  --admin-muted: #6b7169;
+  --admin-muted: #62695f;
   --admin-border: #e3ddcf;
   --admin-gold: #bea064;
 
@@ -210,4 +210,46 @@
   .admin-shell__header {
     padding: 16px;
   }
+
+  .admin-shell__profile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    width: 100%;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .admin-shell__profile .admin-field {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .admin-shell__content h1 {
+    font-size: clamp(2rem, 8vw, 2.5rem);
+    line-height: 1.15;
+  }
+}
+
+.admin-shell__skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 1000;
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: #fff;
+  color: #1e3d30;
+  transform: translateY(calc(-100% - 16px));
+}
+
+.admin-shell__skip-link:focus {
+  transform: translateY(0);
+  outline: 3px solid #52745d;
+  outline-offset: 2px;
+}
+
+.admin-shell__content:focus-visible,
+.admin-order-details:focus-visible {
+  outline: 3px solid #52745d;
+  outline-offset: -3px;
 }

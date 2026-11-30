@@ -1,20 +1,28 @@
-import { useRef } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useRef, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { Info, ShieldCheck } from 'lucide-react'
 import insteaLogo from '../../assets/instea-logo.svg'
+import { saveStaffSession } from '../../services/staffSessionService.js'
 import './StaffLogin.css'
 
 export default function StaffLogin() {
   const navigate = useNavigate()
+  const { state } = useLocation()
+  const [sessionError, setSessionError] = useState('')
   const resetDialogRef = useRef(null)
   const forgotButtonRef = useRef(null)
 
   function handleSubmit(event) {
     event.preventDefault()
 
-    // Sprint 1 demo only. No credentials are checked or stored.
+    // Demo only. No credentials are checked or stored.
+    if (!saveStaffSession()) {
+      setSessionError('We couldn’t start your preview session. Allow session storage in your browser and try again.')
+      return
+    }
     event.currentTarget.reset()
-    navigate('/admin')
+    const destination = typeof state?.from === 'string' && /^\/admin(?:\/|$)/.test(state.from) ? state.from : '/admin'
+    navigate(destination, { replace: true })
   }
 
   return (
@@ -32,8 +40,8 @@ export default function StaffLogin() {
         <div className="staff-login__notice" id="staff-login-demo">
           <Info size={20} aria-hidden="true" />
           <p>
-            Sprint 1 demo. Use sample details, not a real password.
-            Sign in opens the admin preview without authentication.
+            Mock staff sign-in. Use sample details, not a real password.
+            This starts a preview session without verifying credentials.
           </p>
         </div>
 
@@ -42,12 +50,16 @@ export default function StaffLogin() {
           Authorized INSTEA team members only.
         </p>
 
+        {state?.signInRequired && <p className="staff-login__intro" role="status">Please sign in to access the staff console.</p>}
+        {sessionError && <p className="staff-login__intro" role="alert">{sessionError}</p>}
+
         <form
           onSubmit={handleSubmit}
           aria-describedby="staff-login-demo"
         >
+          <p className="staff-login__required-note">* indicates required.</p>
           <div className="staff-login__field">
-            <label htmlFor="staff-email">Work email</label>
+            <label htmlFor="staff-email">Work email <span aria-hidden="true">*</span></label>
             <input
               id="staff-email"
               name="email"
@@ -60,7 +72,7 @@ export default function StaffLogin() {
 
           <div className="staff-login__field">
             <div className="staff-login__label-row">
-              <label htmlFor="staff-password">Password</label>
+              <label htmlFor="staff-password">Password <span aria-hidden="true">*</span></label>
               <button
                 type="button"
                 className="staff-login__forgot"

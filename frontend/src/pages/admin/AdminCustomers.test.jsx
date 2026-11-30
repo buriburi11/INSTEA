@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
+import { saveStaffSession } from '../../services/staffSessionService.js'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { customers } from '../../data/customers.js'
 import { getCustomers } from '../../services/customerService.js'
@@ -86,6 +87,7 @@ describe('admin customer accounts', () => {
     expect(screen.getByRole('status')).toHaveTextContent('No customers match your search or filter.')
     expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+    expect(screen.getByRole('searchbox')).toHaveFocus()
     expect(screen.getByRole('button', { name: 'View Alex Rivera' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Alex Rivera' })).toBeInTheDocument()
   })
@@ -123,4 +125,10 @@ describe('admin customer accounts', () => {
     renderPage()
     expect(await screen.findByRole('alert')).toHaveTextContent('We couldn’t load customer accounts.')
   })
+})
+
+// Page tests exercise signed-in behavior; guard tests cover unsigned visits.
+beforeEach(() => {
+  sessionStorage.clear()
+  saveStaffSession()
 })

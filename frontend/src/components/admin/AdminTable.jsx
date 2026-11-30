@@ -52,7 +52,7 @@ export default function AdminTable({
           {message ? (
             <tr>
               <td colSpan={columns.length} className="admin-table__message">
-                <p role={!loading && error ? 'alert' : 'status'}>{message}</p>
+                <p className={!loading && error ? 'admin-error' : undefined} role={!loading && error ? 'alert' : 'status'}>{message}</p>
               </td>
             </tr>
           ) : records.map((row) => (

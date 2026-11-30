@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Gift, KeyRound, UserRoundCheck, UserRoundX } from 'lucide-react'
 import AdminTable from '../../components/admin/AdminTable.jsx'
 import AdminFormField from '../../components/admin/AdminFormField.jsx'
@@ -29,6 +29,7 @@ export default function AdminCustomers() {
   const [request, setRequest] = useState({ status: 'loading', customers: [], error: '' })
   const [attempt, setAttempt] = useState(0)
   const [query, setQuery] = useState('')
+  const searchRef = useRef(null)
   const [statusFilter, setStatusFilter] = useState('all')
   const [selectedId, setSelectedId] = useState(null)
 
@@ -105,8 +106,8 @@ export default function AdminCustomers() {
       <div className="admin-customers-toolbar">
         <AdminFormField
           type="search"
+          ref={searchRef}
           label="Search customer accounts"
-          hideLabel
           placeholder="Search by name, email, phone or member #"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -115,7 +116,6 @@ export default function AdminCustomers() {
         <AdminFormField
           as="select"
           label="Filter by account status"
-          hideLabel
           value={statusFilter}
           onChange={(event) => setStatusFilter(event.target.value)}
           disabled={request.status !== 'ready'}
@@ -130,7 +130,7 @@ export default function AdminCustomers() {
         <div className="admin-customers-results">
           <p aria-live="polite">{visibleCustomers.length} {visibleCustomers.length === 1 ? 'account' : 'accounts'}</p>
           {(query || statusFilter !== 'all') && (
-            <AdminButton variant="secondary" size="compact" onClick={() => { setQuery(''); setStatusFilter('all') }}>
+            <AdminButton variant="secondary" size="compact" onClick={() => { setQuery(''); setStatusFilter('all'); searchRef.current?.focus() }}>
               Clear filters
             </AdminButton>
           )}
@@ -176,6 +176,7 @@ export default function AdminCustomers() {
             <p id="customer-management-note">Account management actions are not available in this preview.</p>
             {can('loyalty.adjust') && <fieldset disabled aria-describedby="customer-management-note">
               <legend>Adjust Tea Leaves</legend>
+              <p className="admin-field__hint">* indicates required.</p>
               <div className="admin-customer-adjustment">
                 <AdminFormField label="Adjustment amount" type="number" placeholder="+50" />
                 <AdminFormField label="Adjustment reason" placeholder="Reason for adjustment" required />

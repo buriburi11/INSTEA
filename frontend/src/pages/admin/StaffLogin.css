@@ -86,6 +86,12 @@
   font-size: 14px;
 }
 
+.staff-login .staff-login__required-note {
+  margin-bottom: 16px;
+  color: #686861;
+  font-size: 13px;
+}
+
 .staff-login__field {
   display: flex;
   flex-direction: column;

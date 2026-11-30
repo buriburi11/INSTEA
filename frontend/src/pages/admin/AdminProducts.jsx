@@ -65,6 +65,7 @@ function ProductForm({ product, onSave, onCancel }) {
     <section className="admin-product-panel" aria-labelledby="admin-product-form-heading">
       <h2 id="admin-product-form-heading">{product ? 'Edit product' : 'New product'}</h2>
       <form ref={formRef} className="admin-product-form" onSubmit={submit} noValidate>
+        <p className="admin-field__hint">* indicates required.</p>
         <AdminFormField label="Product name" name="name" value={values.name} onChange={change('name')} required error={errors.name} />
         <AdminFormField as="textarea" label="Description" name="description" value={values.description} onChange={change('description')} />
         <div className="admin-product-form-row">
@@ -110,6 +111,20 @@ export default function AdminProducts() {
   const [pendingDeactivation, setPendingDeactivation] = useState(null)
   const [notice, setNotice] = useState('')
   const returnFocusRef = useRef(null)
+  const returnProductIdRef = useRef(null)
+  const restoreFocusRef = useRef(false)
+  const searchRef = useRef(null)
+
+  useEffect(() => {
+    if (editor || pendingDeactivation || !restoreFocusRef.current) return
+    restoreFocusRef.current = false
+    const trigger = returnFocusRef.current
+    // A status change can move the row into another table and remove its trigger.
+    const target = trigger?.isConnected && !trigger.disabled
+      ? trigger
+      : document.getElementById(`admin-product-edit-${returnProductIdRef.current}`)
+    target?.focus()
+  }, [editor, pendingDeactivation])
 
   useEffect(() => {
     let ignore = false
@@ -127,11 +142,12 @@ export default function AdminProducts() {
   function closePanel() {
     setEditor(null)
     setPendingDeactivation(null)
-    returnFocusRef.current?.focus()
+    restoreFocusRef.current = true
   }
 
   function openEditor(product, trigger) {
     returnFocusRef.current = trigger
+    returnProductIdRef.current = product?.id ?? null
     setNotice('')
     setPendingDeactivation(null)
     setEditor({ product })
@@ -202,11 +218,12 @@ export default function AdminProducts() {
     { key: 'availability', label: 'Status', render: (product) => <span className={`admin-product-status admin-product-status--${availability(product)}`}>{availabilityLabels[availability(product)]}</span> },
     { key: 'actions', label: 'Actions', align: 'right', render: (product) => (
       <div className="admin-product-row-actions">
-        <AdminButton variant="secondary" size="compact" iconOnly aria-label={`Edit ${product.name}`} onClick={(event) => openEditor(product, event.currentTarget)}>
+        <AdminButton id={`admin-product-edit-${product.id}`} variant="secondary" size="compact" iconOnly aria-label={`Edit ${product.name}`} onClick={(event) => openEditor(product, event.currentTarget)}>
           <Pencil size={16} aria-hidden="true" />
         </AdminButton>
         <AdminButton variant="secondary" size="compact" iconOnly aria-label={`Deactivate ${product.name}`} disabled={!product.available} onClick={(event) => {
           returnFocusRef.current = event.currentTarget
+          returnProductIdRef.current = product.id
           setEditor(null)
           setNotice('')
           setPendingDeactivation(product)
@@ -222,8 +239,8 @@ export default function AdminProducts() {
       <header className="admin-products-header">
         <h1 id="admin-products-heading">Menu</h1>
         <div className="admin-products-tools">
-          <AdminFormField type="search" label="Search products" hideLabel placeholder="Search products" value={query} onChange={(event) => setQuery(event.target.value)} disabled={request.status !== 'ready'} />
-          <AdminFormField as="select" className="admin-products-sort" label="Sort products by" hideLabel value={sort} onChange={(event) => setSort(event.target.value)} disabled={request.status !== 'ready'}>
+          <AdminFormField ref={searchRef} type="search" label="Search products" placeholder="Search products" value={query} onChange={(event) => setQuery(event.target.value)} disabled={request.status !== 'ready'} />
+          <AdminFormField as="select" className="admin-products-sort" label="Sort products by" value={sort} onChange={(event) => setSort(event.target.value)} disabled={request.status !== 'ready'}>
             <option value="name-asc">Name: A–Z</option>
             <option value="name-desc">Name: Z–A</option>
             <option value="category-asc">Category</option>
@@ -253,7 +270,7 @@ export default function AdminProducts() {
           emptyMessage={search ? 'No deactivated products match your search.' : 'No deactivated products.'}
         />
       )}
-      {query && <AdminButton className="admin-products-clear" variant="secondary" size="compact" onClick={() => setQuery('')}>Clear search</AdminButton>}
+      {query && <AdminButton className="admin-products-clear" variant="secondary" size="compact" onClick={() => { setQuery(''); searchRef.current?.focus() }}>Clear search</AdminButton>}
       {request.status === 'error' && <AdminButton variant="secondary" onClick={() => {
         setRequest({ status: 'loading', products: [], error: '' })
         setAttempt((previous) => previous + 1)
