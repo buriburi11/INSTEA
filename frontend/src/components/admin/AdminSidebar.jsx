@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, NavLink } from 'react-router'
 import {
   LayoutDashboard,
@@ -12,6 +13,7 @@ import {
   LogOut,
   ChevronsLeft,
   ChevronsRight,
+  Menu as MenuIcon,
 } from 'lucide-react'
 import './AdminSidebar.css'
 import insteaLogo from '../../assets/instea-logo.svg'
@@ -31,8 +33,9 @@ const navigation = [
 
 export default function AdminSidebar({ collapsed, onToggle }) {
   const { can } = useAdminPermissions()
+  const [mobileOpen, setMobileOpen] = useState(false)
   return (
-    <aside className="admin-sidebar">
+    <aside className={`admin-sidebar${mobileOpen ? ' admin-sidebar--mobile-open' : ''}`}>
       <div className="admin-sidebar__brand">
         {collapsed ? (
           <span className="admin-sidebar__brand-mark" aria-label="INSTEA">
@@ -48,9 +51,19 @@ export default function AdminSidebar({ collapsed, onToggle }) {
             <span className="admin-sidebar__subtitle">Staff console</span>
           </div>
         )}
+        <button
+          type="button"
+          className="admin-sidebar__mobile-toggle"
+          aria-expanded={mobileOpen}
+          aria-controls="admin-sidebar-navigation admin-sidebar-actions"
+          onClick={() => setMobileOpen((previous) => !previous)}
+        >
+          <MenuIcon size={20} aria-hidden="true" /> Menu
+        </button>
       </div>
 
       <nav
+        id="admin-sidebar-navigation"
         className="admin-sidebar__navigation"
         aria-label="Administrator navigation"
       >
@@ -61,6 +74,7 @@ export default function AdminSidebar({ collapsed, onToggle }) {
             end={end}
             title={collapsed ? label : undefined}
             aria-label={label}
+            onClick={() => setMobileOpen(false)}
             className={({ isActive }) =>
               `admin-sidebar__link${isActive ? ' admin-sidebar__link--active' : ''}`
             }
@@ -71,7 +85,7 @@ export default function AdminSidebar({ collapsed, onToggle }) {
         ))}
       </nav>
 
-      <div className="admin-sidebar__bottom">
+      <div className="admin-sidebar__bottom" id="admin-sidebar-actions">
         <Link
           to="/"
           className="admin-sidebar__control"
@@ -96,7 +110,7 @@ export default function AdminSidebar({ collapsed, onToggle }) {
 
         <button
           type="button"
-          className="admin-sidebar__control"
+          className="admin-sidebar__control admin-sidebar__collapse"
           onClick={onToggle}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           aria-expanded={!collapsed}

@@ -151,6 +151,10 @@
 }
 
 @media (max-width: 700px) {
+  .admin-products .admin-table {
+    min-width: 640px;
+  }
+
   .admin-product-form-row {
     grid-template-columns: 1fr;
   }

@@ -28,6 +28,14 @@
   width: 65%;
 }
 
+.admin-customers-list .admin-table {
+  min-width: 640px;
+}
+
+.admin-customers-list {
+  min-width: 0;
+}
+
 .admin-customers-list .admin-table td:first-child {
   padding: 0;
 }
@@ -120,6 +128,10 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
+}
+
+.admin-customer-details-header > div {
+  min-width: 0;
 }
 
 .admin-customer-details h2 {
@@ -235,5 +247,16 @@
 
   .admin-customer-details {
     padding: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-customer-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-customer-summary > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--admin-border);
   }
 }

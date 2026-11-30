@@ -29,6 +29,20 @@ function previewRole(role) {
 beforeEach(() => localStorage.clear())
 
 describe('Employee Management navigation', () => {
+  it('toggles the mobile navigation disclosure and closes it after selecting a page', () => {
+    renderAdmin()
+    // jsdom does not apply viewport media queries; exercise disclosure behavior
+    // directly, and review the narrow-screen presentation in a browser.
+    const menu = screen.getByText('Menu', { selector: 'button' })
+    expect(menu).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(menu)
+    expect(menu).toHaveAttribute('aria-expanded', 'true')
+    expect(menu.closest('aside')).toHaveClass('admin-sidebar--mobile-open')
+    fireEvent.click(screen.getByRole('link', { name: 'Employee Management' }))
+    expect(screen.getByRole('heading', { name: 'Employee Management' })).toBeInTheDocument()
+    expect(menu).toHaveAttribute('aria-expanded', 'false')
+  })
+
   it('opens the placeholder page with the existing active sidebar styling', () => {
     renderAdmin()
     const link = screen.getByRole('link', { name: 'Employee Management' })

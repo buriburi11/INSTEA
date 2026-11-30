@@ -1,5 +1,7 @@
 /* Shared controls use the existing admin-shell palette with standalone fallbacks. */
 .admin-table-scroll {
+  position: relative;
+  min-width: 0;
   max-width: 100%;
   overflow-x: auto;
   border: 1px solid var(--admin-border, #e3ddcf);
@@ -283,4 +285,14 @@ textarea.admin-field__control {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+@media (max-width: 700px) {
+  .admin-table__message p {
+    position: sticky;
+    left: 20px;
+    width: fit-content;
+    max-width: calc(100vw - 72px);
+    text-align: left;
+  }
 }
