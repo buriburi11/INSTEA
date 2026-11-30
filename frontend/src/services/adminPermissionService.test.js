@@ -30,15 +30,23 @@ describe('mock administrator permissions', () => {
     expect(readAdminPermissions().permissions[role]['roles.manage']).toBe(false)
   })
 
-  it('defines all five roles and all thirteen permission areas', () => {
+  it('defines all six roles and all thirteen permission areas', () => {
     const settings = createDefaultAdminPermissions()
-    expect(Object.keys(settings)).toHaveLength(5)
+    expect(Object.keys(settings)).toHaveLength(6)
     for (const role of adminRoles) expect(Object.keys(settings[role.id])).toHaveLength(13)
     for (const permission of adminPermissionAreas) {
+      expect(settings.owner[permission.id]).toBe(true)
       expect(settings.administrator[permission.id]).toBe(true)
       expect(settings['loyalty-member'][permission.id]).toBe(false)
       expect(settings['regular-customer'][permission.id]).toBe(false)
     }
+  })
+
+  it('always gives Owner every permission, even if saved settings deny it', () => {
+    const source = createDefaultAdminPermissions()
+    for (const permission of adminPermissionAreas) source.owner[permission.id] = false
+    const saved = saveAdminPermissions(source).permissions.owner
+    for (const permission of adminPermissionAreas) expect(saved[permission.id]).toBe(true)
   })
 
   it('adds Administrator employee access to older settings without overwriting other grants or explicit denials', () => {
