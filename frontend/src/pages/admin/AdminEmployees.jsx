@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { KeyRound, UserRoundCheck, UserRoundX, Eye, EyeOff } from 'lucide-react'
 import AdminButton from '../../components/admin/AdminButton.jsx'
 import AdminFormField from '../../components/admin/AdminFormField.jsx'
 import AdminTable from '../../components/admin/AdminTable.jsx'
+import ResetEmployeePasswordDialog from '../../components/admin/ResetEmployeePasswordDialog.jsx'
 import useAdminPermissions from '../../auth/useAdminPermissions.js'
 import {
   canManageEmployee,
@@ -12,6 +13,7 @@ import {
   mockEmployees,
   normalizeEmployeeRole,
 } from '../../data/employees.js'
+import { checkEmployeePassword, isEmployeePasswordValid } from '../../utils/employeePassword.js'
 import './AdminEmployees.css'
 
 function employeeName(employee) {
@@ -67,6 +69,11 @@ export default function AdminEmployees() {
   // Store the successful account creation confirmation
   const [successMessage, setSuccessMessage] = useState('')
 
+  // INST-396: employee whose password is being reset (dialog open when set),
+  // and the button that opened it so focus can return there afterwards
+  const [resetTarget, setResetTarget] = useState(null)
+  const resetTriggerRef = useRef(null)
+
   const previewRole = normalizeEmployeeRole(role)
 
   // Determine which employee roles the current user can create
@@ -75,19 +82,11 @@ export default function AdminEmployees() {
   )
 
   const canCreateAccount = availableRoles.length > 0
-  // Password security requirements
-  const passwordRequirements = {
-    minLength: password.length >= 12,
-    hasUppercase: /[A-Z]/.test(password),
-    hasLowercase: /[a-z]/.test(password),
-    hasNumber: /[0-9]/.test(password),
-    hasSpecialCharacter: /[^A-Za-z0-9\s]/.test(password),
-  }
+  // Password security requirements (shared with password reset)
+  const passwordRequirements = checkEmployeePassword(password)
 
   // Check whether all password requirements are satisfied
-  const isPasswordValid = Object.values(passwordRequirements).every(
-    (requirement) => requirement === true
-  )
+  const isPasswordValid = isEmployeePasswordValid(password)
 
   const visibleEmployees = employees.filter((employee) => {
     const matchesRole =
@@ -158,8 +157,8 @@ export default function AdminEmployees() {
             <AdminButton
               variant="secondary"
               size="compact"
-              disabled
               aria-label={`Reset password for ${employeeName(employee)}`}
+              onClick={(event) => openResetPassword(employee, event.currentTarget)}
             >
               <KeyRound size={15} aria-hidden="true" />
               Reset password
@@ -194,6 +193,29 @@ export default function AdminEmployees() {
       },
     },
   ]
+
+  // INST-396: open the reset-password dialog for an employee
+  function openResetPassword(employee, trigger) {
+    resetTriggerRef.current = trigger
+    setSuccessMessage('')
+    setResetTarget(employee)
+  }
+
+  function closeResetPassword() {
+    setResetTarget(null)
+    resetTriggerRef.current?.focus()
+  }
+
+  // Save the new mock password. It is stored but never displayed.
+  function handleResetPassword(employee, newPassword) {
+    setEmployees((previousEmployees) =>
+      previousEmployees.map((entry) =>
+        entry.id === employee.id ? { ...entry, mockPassword: newPassword } : entry
+      )
+    )
+    setSuccessMessage(`Password for ${employeeName(employee)} was reset.`)
+    closeResetPassword()
+  }
 
   // Validate employee account information before creation
   function handleCreateAccount(event) {
@@ -535,8 +557,8 @@ export default function AdminEmployees() {
 
       <p id="employee-action-note" className="admin-employees-action-note">
         Password reset and account-status controls are displayed according to
-        the role hierarchy. Their dialogs will be connected by the assigned
-        account-action subtasks.
+        the role hierarchy. Account-status dialogs will be connected by their
+        assigned subtask.
       </p>
 
       <AdminTable
@@ -545,6 +567,16 @@ export default function AdminEmployees() {
         rows={visibleEmployees}
         emptyMessage="No employee accounts match the selected filters."
       />
+
+      {resetTarget && (
+        <ResetEmployeePasswordDialog
+          key={resetTarget.id}
+          employee={resetTarget}
+          actorRole={previewRole}
+          onReset={handleResetPassword}
+          onCancel={closeResetPassword}
+        />
+      )}
     </section>
   )
 }

@@ -120,12 +120,12 @@ describe('AdminEmployees', () => {
       screen.getByRole('button', {
         name: 'Reset password for Priya Shah',
       }),
-    ).toBeDisabled()
+    ).toBeEnabled()
 
     expect(
       screen.getByRole('button', {
         name: 'Reset password for Elias Brooks',
       }),
-    ).toBeDisabled()
+    ).toBeEnabled()
   })
 })

@@ -77,11 +77,11 @@ describe('roles and permissions matrix', () => {
   it('shows every role and area with named editable checkboxes', () => {
     renderPage()
     const table = within(screen.getByRole('table', { name: 'Role permission matrix' }))
-    for (const name of ['Administrator', 'Manager', 'Staff', 'Loyalty Member', 'Regular Customer']) {
+    for (const name of ['Owner', 'Administrator', 'Manager', 'Staff', 'Loyalty Member', 'Regular Customer']) {
       expect(table.getByRole('columnheader', { name })).toBeInTheDocument()
     }
     for (const area of adminPermissionAreas) expect(table.getByText(area.label)).toBeInTheDocument()
-    expect(table.getAllByRole('checkbox')).toHaveLength(65)
+    expect(table.getAllByRole('checkbox')).toHaveLength(78)
     const staffMenu = table.getByRole('checkbox', { name: 'Staff: Menu management' })
     expect(staffMenu).not.toBeChecked()
     fireEvent.click(staffMenu)

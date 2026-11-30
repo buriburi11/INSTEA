@@ -1,5 +1,7 @@
 // Prototype policy. Confirm production role assignments with the project owner.
 export const adminRoles = [
+  // Owner (INST-396) is the top employee tier and always has every permission.
+  { id: 'owner', label: 'Owner' },
   { id: 'administrator', label: 'Administrator' },
   { id: 'manager', label: 'Manager' },
   { id: 'staff', label: 'Staff' },
@@ -37,7 +39,8 @@ export const adminRoutePermissions = {
 }
 
 export function isRequiredAdministratorPermission(role, permission) {
-  return role === 'administrator' && requiredAdministratorPermissions.includes(permission)
+  return role === 'owner'
+    || (role === 'administrator' && requiredAdministratorPermissions.includes(permission))
 }
 
 export function isRestrictedRolePermission(role, permission) {
@@ -48,7 +51,8 @@ export function isRestrictedRolePermission(role, permission) {
 export function createDefaultAdminPermissions() {
   return Object.fromEntries(adminRoles.map((role) => [role.id, Object.fromEntries(
     adminPermissionAreas.map((permission) => [permission.id,
-      role.id === 'administrator'
+      role.id === 'owner'
+      || role.id === 'administrator'
       || (role.id === 'manager' && permission.id !== 'roles.manage')
       || (role.id === 'staff' && ['dashboard.view', 'orders.manage'].includes(permission.id)),
     ]),
