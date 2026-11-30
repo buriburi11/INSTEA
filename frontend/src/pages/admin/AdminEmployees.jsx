@@ -4,6 +4,7 @@ import AdminButton from '../../components/admin/AdminButton.jsx'
 import AdminFormField from '../../components/admin/AdminFormField.jsx'
 import AdminTable from '../../components/admin/AdminTable.jsx'
 import ResetEmployeePasswordDialog from '../../components/admin/ResetEmployeePasswordDialog.jsx'
+import DeactivateEmployeeDialog from '../../components/admin/DeactivateEmployeeDialog.jsx'
 import useAdminPermissions from '../../auth/useAdminPermissions.js'
 import {
   canManageEmployee,
@@ -73,6 +74,10 @@ export default function AdminEmployees() {
   // and the button that opened it so focus can return there afterwards
   const [resetTarget, setResetTarget] = useState(null)
   const resetTriggerRef = useRef(null)
+
+  // INST-397: employee whose account is being deactivated
+  const [deactivateTarget, setDeactivateTarget] = useState(null)
+  const deactivateTriggerRef = useRef(null)
 
   const previewRole = normalizeEmployeeRole(role)
 
@@ -169,7 +174,8 @@ export default function AdminEmployees() {
                 employee.status === 'active' ? 'danger' : 'secondary'
               }
               size="compact"
-              disabled
+              disabled={employee.status !== 'active'}
+              onClick={(event) => openDeactivateAccount(employee, event.currentTarget)}
               aria-label={
                 employee.status === 'active'
                   ? `Deactivate ${employeeName(employee)}`
@@ -216,6 +222,53 @@ export default function AdminEmployees() {
     setSuccessMessage(`Password for ${employeeName(employee)} was reset.`)
     closeResetPassword()
   }
+
+// INST-397: open the deactivation confirmation dialog
+function openDeactivateAccount(employee, trigger) {
+  if (
+    employee.status !== 'active' ||
+    employee.role === 'owner' ||
+    !canManageEmployee(previewRole, employee.role)
+  ) {
+    return
+  }
+
+  deactivateTriggerRef.current = trigger
+  setSuccessMessage('')
+  setDeactivateTarget(employee)
+}
+
+// Close the deactivation dialog without making changes
+function closeDeactivateAccount() {
+  setDeactivateTarget(null)
+  deactivateTriggerRef.current?.focus()
+}
+
+// Confirm employee account deactivation
+function handleDeactivateAccount() {
+  if (
+    !deactivateTarget ||
+    deactivateTarget.status !== 'active' ||
+    deactivateTarget.role === 'owner' ||
+    !canManageEmployee(previewRole, deactivateTarget.role)
+  ) {
+    return
+  }
+
+  setEmployees((previousEmployees) =>
+    previousEmployees.map((employee) =>
+      employee.id === deactivateTarget.id
+        ? { ...employee, status: 'deactivated' }
+        : employee
+    )
+  )
+
+  setSuccessMessage(
+    `Employee account for ${employeeName(deactivateTarget)} was successfully deactivated.`
+  )
+
+  closeDeactivateAccount()
+}
 
   // Validate employee account information before creation
   function handleCreateAccount(event) {
@@ -337,7 +390,7 @@ export default function AdminEmployees() {
 
       </header>
 
-      {/* Successful account creation confirmation */}
+      {/* Successful employee account action confirmation */}
       {successMessage && (
         <div className="admin-employee-success" role="status">
           <span>✓ {successMessage}</span>
@@ -556,9 +609,7 @@ export default function AdminEmployees() {
       </div>
 
       <p id="employee-action-note" className="admin-employees-action-note">
-        Password reset and account-status controls are displayed according to
-        the role hierarchy. Account-status dialogs will be connected by their
-        assigned subtask.
+        Password reset and account deactivation controls are available according to the role hierarchy.
       </p>
 
       <AdminTable
@@ -575,6 +626,15 @@ export default function AdminEmployees() {
           actorRole={previewRole}
           onReset={handleResetPassword}
           onCancel={closeResetPassword}
+        />
+      )}
+
+      {/* INST-397: employee deactivation confirmation dialog */}
+      {deactivateTarget && (
+        <DeactivateEmployeeDialog
+          employee={deactivateTarget}
+          onConfirm={handleDeactivateAccount}
+          onCancel={closeDeactivateAccount}
         />
       )}
     </section>
