@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
+import { saveStaffSession } from '../../services/staffSessionService.js'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { createDefaultAdminPermissions } from '../../data/adminPermissions.js'
 import { createDashboardAnalytics, createRecentActivity } from '../../data/adminDashboard.js'
@@ -721,4 +722,10 @@ describe('admin dashboard overview', () => {
       expect(exportButton()).toBeEnabled()
     })
   })
+})
+
+// Page tests exercise signed-in behavior; guard tests cover unsigned visits.
+beforeEach(() => {
+  sessionStorage.clear()
+  saveStaffSession()
 })

@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
+import { saveStaffSession } from '../../services/staffSessionService.js'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { customers } from '../../data/customers.js'
 import { getCustomers } from '../../services/customerService.js'
@@ -124,4 +125,10 @@ describe('admin customer accounts', () => {
     renderPage()
     expect(await screen.findByRole('alert')).toHaveTextContent('We couldn’t load customer accounts.')
   })
+})
+
+// Page tests exercise signed-in behavior; guard tests cover unsigned visits.
+beforeEach(() => {
+  sessionStorage.clear()
+  saveStaffSession()
 })

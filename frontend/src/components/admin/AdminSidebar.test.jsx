@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
+import { saveStaffSession } from '../../services/staffSessionService.js'
 import { Link, MemoryRouter, Route, Routes } from 'react-router'
 import AdminLayout from '../../layouts/AdminLayout.jsx'
 import AdminPlaceholder from '../../pages/admin/AdminPlaceholder.jsx'
@@ -123,4 +124,10 @@ describe('Employee Management navigation', () => {
     previewRole('staff')
     expect(screen.getByRole('heading', { name: 'Employee Management' })).toBeInTheDocument()
   })
+})
+
+// Page tests exercise signed-in behavior; guard tests cover unsigned visits.
+beforeEach(() => {
+  sessionStorage.clear()
+  saveStaffSession()
 })

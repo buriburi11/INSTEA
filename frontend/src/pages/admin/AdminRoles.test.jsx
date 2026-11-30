@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
+import { saveStaffSession } from '../../services/staffSessionService.js'
 import { Link, MemoryRouter, Route, Routes } from 'react-router'
 import { adminPermissionAreas, createDefaultAdminPermissions } from '../../data/adminPermissions.js'
 import { ADMIN_PERMISSIONS_STORAGE_KEY } from '../../services/adminPermissionService.js'
@@ -190,4 +191,10 @@ describe('roles and permissions matrix', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Sample defaults are in use.')
     expect(screen.getByRole('checkbox', { name: 'Administrator: Roles & permissions' })).toBeChecked()
   })
+})
+
+// Page tests exercise signed-in behavior; guard tests cover unsigned visits.
+beforeEach(() => {
+  sessionStorage.clear()
+  saveStaffSession()
 })

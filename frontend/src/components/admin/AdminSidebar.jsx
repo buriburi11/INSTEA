@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, NavLink } from 'react-router'
+import { Link, NavLink, useNavigate } from 'react-router'
 import {
   LayoutDashboard,
   ClipboardList,
@@ -18,6 +18,7 @@ import {
 import './AdminSidebar.css'
 import insteaLogo from '../../assets/instea-logo.svg'
 import useAdminPermissions from '../../auth/useAdminPermissions.js'
+import { clearStaffSession } from '../../services/staffSessionService.js'
 import { adminRoutePermissions } from '../../data/adminPermissions.js'
 
 const navigation = [
@@ -33,6 +34,7 @@ const navigation = [
 
 export default function AdminSidebar({ collapsed, onToggle }) {
   const { can } = useAdminPermissions()
+  const navigate = useNavigate()
   const [mobileOpen, setMobileOpen] = useState(false)
   return (
     <aside className={`admin-sidebar${mobileOpen ? ' admin-sidebar--mobile-open' : ''}`}>
@@ -100,13 +102,14 @@ export default function AdminSidebar({ collapsed, onToggle }) {
           <span className="admin-sidebar__label">View customer site</span>
         </Link>
 
-        {/* Authentication will be implemented in a later sprint. */}
         <button
           type="button"
           className="admin-sidebar__control"
-          disabled
-          aria-label="Sign out — unavailable until authentication is added"
-          title="Sign out will be available when authentication is added"
+          aria-label="Sign out"
+          onClick={() => {
+            clearStaffSession()
+            navigate('/staff-portal', { replace: true })
+          }}
         >
           <LogOut size={21} aria-hidden="true" />
           <span className="admin-sidebar__label">Sign out</span>

@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
+import { saveStaffSession } from '../../services/staffSessionService.js'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { products, PRODUCT_IMAGE_PLACEHOLDER } from '../../data/products.js'
 import { getProducts } from '../../services/productService.js'
@@ -248,4 +249,10 @@ describe('admin menu products', () => {
     await loadPage()
     expect(screen.queryByRole('button', { name: 'Edit Temporary name' })).not.toBeInTheDocument()
   })
+})
+
+// Page tests exercise signed-in behavior; guard tests cover unsigned visits.
+beforeEach(() => {
+  sessionStorage.clear()
+  saveStaffSession()
 })
