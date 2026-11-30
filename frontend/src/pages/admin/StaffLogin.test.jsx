@@ -2,10 +2,12 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import StaffLogin from './StaffLogin.jsx'
+import { readStaffSession, STAFF_SESSION_KEY } from '../../services/staffSessionService.js'
 
 // jsdom has no native dialog methods. Stub only the open/close lifecycle;
 // modal focus containment and native Escape dismissal require a browser check.
 beforeEach(() => {
+  sessionStorage.removeItem(STAFF_SESSION_KEY)
   Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
     configurable: true,
     value: vi.fn(function () { this.setAttribute('open', '') }),
@@ -36,6 +38,49 @@ function renderPage() {
 }
 
 describe('staff password contact help', () => {
+  it.each([
+    ['both required fields are empty', '', '', true, true],
+    ['email is empty', '', 'Example123', true, false],
+    ['password is empty', 'staff@example.com', '', false, true],
+  ])('blocks sign-in when %s', async (_description, emailValue, passwordValue, emailMissing, passwordMissing) => {
+    const user = userEvent.setup()
+    renderPage()
+    const email = screen.getByRole('textbox', { name: 'Work email' })
+    const password = screen.getByLabelText(/^Password\s*\*$/)
+    if (emailValue) await user.type(email, emailValue)
+    if (passwordValue) await user.type(password, passwordValue)
+
+    await user.click(screen.getByRole('button', { name: 'Sign in', exact: true }))
+
+    expect(email.validity.valueMissing).toBe(emailMissing)
+    expect(password.validity.valueMissing).toBe(passwordMissing)
+    expect(screen.getByRole('heading', { name: 'Staff sign in' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Admin preview' })).not.toBeInTheDocument()
+    expect(readStaffSession()).toBeNull()
+  })
+
+  it('blocks an invalid email without creating a staff session', async () => {
+    const user = userEvent.setup()
+    renderPage()
+    const email = screen.getByRole('textbox', { name: 'Work email' })
+    await user.type(email, 'invalid-email')
+    await user.type(screen.getByLabelText(/^Password\s*\*$/), 'Example123')
+
+    await user.click(screen.getByRole('button', { name: 'Sign in', exact: true }))
+
+    expect(email.validity.typeMismatch).toBe(true)
+    expect(email).toBeInvalid()
+    expect(screen.getByRole('heading', { name: 'Staff sign in' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Admin preview' })).not.toBeInTheDocument()
+    expect(readStaffSession()).toBeNull()
+
+    await user.clear(email)
+    await user.type(email, 'staff@example.com')
+    await user.click(screen.getByRole('button', { name: 'Sign in', exact: true }))
+    expect(screen.getByRole('heading', { name: 'Admin preview' })).toBeInTheDocument()
+    expect(readStaffSession()?.role).toBe('administrator')
+  })
+
   it('opens an accessible contact dialog without submitting the sign-in form or claiming a reset was sent', async () => {
     const user = userEvent.setup()
     renderPage()
