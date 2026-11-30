@@ -221,6 +221,7 @@
 .admin-customer-adjustment {
   display: grid;
   grid-template-columns: 140px minmax(0, 1fr);
+  align-items: end;
   gap: 12px;
 }
 
