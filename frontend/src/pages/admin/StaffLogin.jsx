@@ -46,8 +46,9 @@ export default function StaffLogin() {
           onSubmit={handleSubmit}
           aria-describedby="staff-login-demo"
         >
+          <p className="staff-login__required-note">* indicates required.</p>
           <div className="staff-login__field">
-            <label htmlFor="staff-email">Work email</label>
+            <label htmlFor="staff-email">Work email <span aria-hidden="true">*</span></label>
             <input
               id="staff-email"
               name="email"
@@ -60,7 +61,7 @@ export default function StaffLogin() {
 
           <div className="staff-login__field">
             <div className="staff-login__label-row">
-              <label htmlFor="staff-password">Password</label>
+              <label htmlFor="staff-password">Password <span aria-hidden="true">*</span></label>
               <button
                 type="button"
                 className="staff-login__forgot"

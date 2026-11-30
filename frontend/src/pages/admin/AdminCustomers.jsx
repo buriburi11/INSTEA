@@ -178,6 +178,7 @@ export default function AdminCustomers() {
             <p id="customer-management-note">Account management actions are not available in this preview.</p>
             {can('loyalty.adjust') && <fieldset disabled aria-describedby="customer-management-note">
               <legend>Adjust Tea Leaves</legend>
+              <p className="admin-field__hint">* indicates required.</p>
               <div className="admin-customer-adjustment">
                 <AdminFormField label="Adjustment amount" type="number" placeholder="+50" />
                 <AdminFormField label="Adjustment reason" placeholder="Reason for adjustment" required />

@@ -65,6 +65,7 @@ function ProductForm({ product, onSave, onCancel }) {
     <section className="admin-product-panel" aria-labelledby="admin-product-form-heading">
       <h2 id="admin-product-form-heading">{product ? 'Edit product' : 'New product'}</h2>
       <form ref={formRef} className="admin-product-form" onSubmit={submit} noValidate>
+        <p className="admin-field__hint">* indicates required.</p>
         <AdminFormField label="Product name" name="name" value={values.name} onChange={change('name')} required error={errors.name} />
         <AdminFormField as="textarea" label="Description" name="description" value={values.description} onChange={change('description')} />
         <div className="admin-product-form-row">
