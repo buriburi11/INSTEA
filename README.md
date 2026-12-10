@@ -1,213 +1,314 @@
-# INSTEA Frontend Setup Guide
+<p align="center">
+  <img src="docs/images/instea-logo.png" alt="INSTEA logo" width="190" />
+</p>
 
-This guide sets up the INSTEA React website on WSL (Windows Subsystem for Linux). It installs Node.js and npm inside WSL, downloads the project, and installs its frontend dependencies.
+<h1 align="center">INSTEA</h1>
 
-## 1. Open your WSL terminal
+<p align="center">
+  A responsive tea-house ordering, rewards, community, and operations platform built for customers, members, staff, and administrators.
+</p>
 
-Use the same Linux distribution and WSL account for the project each time.
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#product-preview">Product Preview</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#getting-started">Getting Started</a> ·
+  <a href="#project-timeline">Timeline</a>
+</p>
 
-Check that Git and curl are installed:
+---
 
-```bash
-git --version
-curl --version
+## Project synopsis
+
+INSTEA is a unified web experience for a modern tea house. Customers can discover products and events, customize drinks, place pickup orders, and participate in a loyalty program. Registered members receive a personalized dashboard with Tea Leaves, rewards, stamp cards, streaks, notifications, order history, favorites, and a digital membership card. Staff and administrators use a separate role-aware console to manage products, orders, customers, loyalty activity, community content, access permissions, and employee accounts.
+
+The current implementation focuses on a polished, testable React frontend backed by reusable mock data and service modules. Later sprints connect these flows to a Spring Boot API, PostgreSQL, Square payments, notifications, and cloud media storage.
+
+<p align="center">
+  <img src="docs/images/brand-tea-pour.png" alt="Tea being poured into a cup in INSTEA's botanical tea-house setting" width="720" />
+</p>
+
+## Project goals
+
+- Give INSTEA a clear public web presence for its story, menu, locations, and events.
+- Make drink discovery, customization, pickup ordering, and checkout easy to understand.
+- Encourage repeat visits through Tea Leaves, rewards, digital stamps, streaks, and member privileges.
+- Build community through seasonal polls, tea trivia, reviews, announcements, and gatherings.
+- Provide staff with practical tools for day-to-day operations and role-based administration.
+- Deliver a responsive and keyboard-accessible experience with clear validation and application states.
+
+## Features
+
+### Public storefront and ordering
+
+- Branded home, about, menu, product, locations, community, and events pages
+- Category browsing and detailed product information
+- Drink size, temperature, sweetness, ice, topping, quantity, and special-instruction controls
+- Cart pricing, pickup scheduling, contact information, payment placeholder, review, and confirmation flows
+- Event list and calendar views with event detail and reservation interfaces
+
+### Member experience
+
+- Registration, sign-in, verification, password recovery, profile, and logout flows
+- Personalized member overview and digital member card with QR-code presentation
+- Tea Leaves balance, tier progress, reward wallet, leaves history, and redemption options
+- Stamp cards, weekly check-in streaks, visit calendars, and milestone progress
+- Order history, order details, reorder, favorites, notifications, and notification preferences
+
+### Community and loyalty
+
+- Seasonal product polls and keep-or-retire voting
+- Daily tea trivia and member leaderboard
+- Announcements, social calendar, events, ratings, and reviews
+- Rewards, expiring offers, member privileges, recommendations, and community milestones
+
+### Staff and administration
+
+- Staff sign-in and role-aware administration shell
+- Dashboard, order, product, customer, loyalty, and community management
+- Poll, announcement, and trivia-question administration
+- Roles and permissions matrix
+- Employee account list, role and status filters, creation, password reset, deactivation, and reactivation controls
+
+### Accessibility and quality
+
+- Semantic form controls and descriptive labels
+- Keyboard-operable buttons, checkboxes, filters, navigation, and toggle controls
+- Responsive desktop and mobile layouts
+- Loading, error, empty, unauthorized, and validation states
+- Automated component and interaction tests with Vitest and React Testing Library
+
+## Product preview
+
+### Storefront
+
+![INSTEA home page with hero, navigation, and product cards](docs/images/home-hero-menu.webp)
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/images/home-rewards-events.webp" alt="INSTEA rewards information, offers, and upcoming gatherings" />
+    </td>
+    <td width="50%">
+      <img src="docs/images/home-location-story.webp" alt="INSTEA location, brand story, newsletter, and footer" />
+    </td>
+  </tr>
+</table>
+
+<details>
+  <summary><strong>View the complete home-page prototype</strong></summary>
+  <br />
+  <p align="center">
+    <img src="docs/images/full-homepage.png" alt="Complete INSTEA home-page prototype" width="600" />
+  </p>
+</details>
+
+### Ordering, community, and events
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/images/product-customization.webp" alt="Jasmine Green Tea product customization page" />
+    </td>
+    <td width="50%">
+      <img src="docs/images/community-polls-trivia.webp" alt="Community page with polls, tea trivia, and leaderboard" />
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2">
+      <img src="docs/images/events-list.webp" alt="Events page with category filters and list or calendar controls" />
+    </td>
+  </tr>
+</table>
+
+### Brand story
+
+![INSTEA About page describing the brand story and tea-house philosophy](docs/images/about-page.png)
+
+### Administration
+
+![Employee Management page with role and status filters and account actions](docs/images/admin-employee-management.webp)
+
+## Architecture
+
+The frontend is organized around page-level routes, reusable UI components, authentication and permission contexts, mock domain data, and service modules that will become the boundary to the backend API.
+
+```mermaid
+flowchart TB
+    A[React web client] --> B[Service modules]
+    B --> C[Spring Boot REST API]
+    C --> D[(PostgreSQL)]
+    C --> E[Square payments]
+    C --> F[Email and SMS]
+    C --> G[Cloud media storage]
 ```
 
-If either command is missing, install them:
+### Entity relationship diagram
 
-```bash
-sudo apt update
-sudo apt install -y git curl
-```
+[Open the full ERD PDF](docs/architecture/instea-erd.pdf)
 
-## 2. Install Node.js and npm with nvm
+[![INSTEA entity relationship diagram](docs/architecture/instea-erd.png)](docs/architecture/instea-erd.pdf)
 
-Install nvm, a tool for managing Node.js versions:
+The data model covers customer and staff identities, products and customization, orders and payments, loyalty transactions, rewards and redemptions, stamps and check-ins, events and reservations, community polls and trivia, reviews, favorites, announcements, and notification preferences.
 
-```bash
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.7/install.sh | bash
-```
+## Technology stack
 
-Load nvm in the current terminal:
+| Area | Technology |
+| --- | --- |
+| Frontend | React 19, JavaScript, JSX, CSS |
+| Routing | React Router 8 |
+| Build tooling | Vite 8 |
+| Icons | Lucide React |
+| Testing | Vitest, React Testing Library, jest-dom, user-event, jsdom |
+| Code quality | ESLint |
+| Planned backend | Java, Spring Boot, REST API |
+| Planned data layer | PostgreSQL |
+| Planned integrations | Square, email/SMS verification, cloud object storage |
 
-```bash
-source ~/.bashrc
-```
-
-Install the current Node.js long-term support version:
-
-```bash
-nvm install --lts
-nvm use --lts
-```
-
-Confirm Node.js and npm are available:
-
-```bash
-node --version
-npm --version
-```
-
-These commands should run inside WSL. Windows-installed Node.js does not replace the WSL installation.
-
-## 3. Clone the INSTEA repository
-
-Clone the team’s GitHub repository into your WSL home folder. Replace the URL below with the repository’s HTTPS URL:
-
-```bash
-mkdir -p ~/projects
-cd ~/projects
-git clone REPOSITORY_URL INSTEA
-cd INSTEA
-```
-
-For example, the repository URL may look like:
+## Repository structure
 
 ```text
-https://github.com/TEAM-OR-OWNER/INSTEA.git
+INSTEA/
+├── docs/
+│   ├── architecture/        # ERD and architecture references
+│   └── images/              # README product screenshots
+├── frontend/
+│   ├── public/              # Static public assets
+│   ├── src/
+│   │   ├── assets/          # Brand and product assets
+│   │   ├── auth/            # Authentication and permission contexts
+│   │   ├── components/      # Shared, admin, checkout, and member UI
+│   │   ├── config/          # Environment configuration
+│   │   ├── data/            # Frontend mock data
+│   │   ├── layouts/         # Public, member, and admin layouts
+│   │   ├── pages/           # Route-level pages
+│   │   ├── services/        # API-facing service modules
+│   │   ├── types/           # Shared model definitions
+│   │   └── utils/           # Validation, pricing, dates, and storage helpers
+│   ├── package.json
+│   └── vite.config.js
+└── README.md
 ```
 
-If you already cloned the repository, go to its existing folder instead of cloning it again.
+## Getting started
 
-## 4. Open the frontend folder
+### Prerequisites
 
-If the React project is in a folder named `frontend`, run:
+- Git
+- Node.js LTS and npm, preferably installed with [nvm](https://github.com/nvm-sh/nvm)
 
-```bash
-cd ~/projects/INSTEA/frontend
-```
-
-If `package.json` is in the repository’s top-level folder, use that folder instead.
-
-Check that you are in the right place:
+### Install and run
 
 ```bash
-ls
-```
-
-You should see `package.json`. If the project includes `package-lock.json`, use the next step to install the dependencies.
-
-## 5. Install project dependencies
-
-Run:
-
-```bash
+git clone https://github.com/buriburi11/INSTEA.git
+cd INSTEA/frontend
 npm ci
-```
-
-This installs the exact dependency versions recorded in `package-lock.json`. Use `npm install` if the project does not yet have a `package-lock.json`.
-
-## 6. Set up environment variables
-
-The frontend reads its settings from environment variables. `frontend/.env.example` lists every variable the app uses. Copy it to create your own local file:
-
-```bash
 cp .env.example .env.local
-```
-
-Edit `.env.local` if your values differ, for example if your backend runs on a different port. Restart `npm run dev` after changing it.
-
-| Variable | Purpose | Default |
-| --- | --- | --- |
-| `VITE_APP_NAME` | Display name used in the UI | `INSTEA` |
-| `VITE_API_BASE_URL` | Base URL of the backend API | `http://localhost:8080/api` |
-| `VITE_APP_ENV` | Environment label (`development`, `staging`, `production`) | `development` |
-
-In code, read the values from `src/config/env.js` instead of using `import.meta.env` directly:
-
-```js
-import { env } from './config/env'
-
-fetch(`${env.apiBaseUrl}/products`)
-```
-
-Important rules:
-
-- `.env`, `.env.local`, and other `.env.*` files are ignored by Git. Only `.env.example` is committed, and it should hold safe placeholder values.
-- Vite only exposes variables that start with `VITE_`, and their values end up in the public JavaScript sent to browsers. **Never put API keys, passwords, or other secrets in a `VITE_` variable.** Secrets belong in the backend's environment.
-- When you add a new variable, add it to `.env.example` and `src/config/env.js` and the table above.
-
-## 7. Start the website
-
-```bash
 npm run dev
 ```
 
-Open the local address printed in the terminal, commonly:
+Open the local URL printed by Vite, normally `http://localhost:5173`.
 
-```text
-http://localhost:5173
-```
+For WSL-specific setup and detailed frontend instructions, see [frontend/README.md](frontend/README.md).
 
-Keep the terminal running while you use the site. Press `Ctrl+C` in that terminal to stop the development server.
+## Environment configuration
 
-## 8. Run the linter
+The frontend reads environment values through `frontend/src/config/env.js`.
 
-In a second terminal, go to the frontend folder and run:
+| Variable | Purpose | Local default |
+| --- | --- | --- |
+| `VITE_APP_NAME` | Application display name | `INSTEA` |
+| `VITE_API_BASE_URL` | Backend API base URL | `http://localhost:8080/api` |
+| `VITE_APP_ENV` | Environment label | `development` |
+
+Copy `frontend/.env.example` to `frontend/.env.local` and adjust local values as needed. Vite exposes every `VITE_` value to the browser, so never place passwords, tokens, or API secrets in these variables.
+
+## Available commands
+
+Run commands from `frontend/`.
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Create an optimized production build |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run ESLint across the frontend |
+| `npm test` | Run Vitest in watch mode |
+| `npm run test:run` | Run the complete test suite once |
+
+## Testing
+
+The project uses Vitest and React Testing Library for component, page, interaction, service, configuration, and utility tests.
 
 ```bash
-npm run lint
-```
-
-If the project’s `package.json` does not have a `lint` script, ask the team before adding or changing project configuration.
-
-## 9. Run the tests
-
-The frontend uses [Vitest](https://vitest.dev) with [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/) and jsdom.
-
-From the frontend folder, run the tests once:
-
-```bash
+cd frontend
 npm run test:run
+npm run lint
+npm run build
 ```
 
-Or start watch mode, which reruns tests when you save a file:
+Test files are colocated with the code they cover and use the `.test.js` or `.test.jsx` suffix. Components that use routing should be rendered inside a `MemoryRouter`; shared jest-dom matchers are loaded by `src/setupTests.js`.
 
-```bash
-npm test
-```
+Planned testing work includes API integration tests, backend service and repository tests, end-to-end ordering and administrative workflows, accessibility regression checks, and release acceptance testing.
 
-Press `q` to quit watch mode.
+## Developer workflow
 
-### Writing tests
+1. Fetch the newest remote changes and create a focused branch from the current `main` branch.
+2. Keep changes scoped to the assigned Jira work item.
+3. Add or update tests for changed behavior.
+4. Run `npm run test:run`, `npm run lint`, `npm run build`, and `git diff --check`.
+5. Push the branch and open a pull request with a concise summary and verification notes.
+6. Have another team member review the pull request before merging.
 
-- Put test files next to the component they test and name them `ComponentName.test.jsx`, for example `src/components/Footer.test.jsx`.
-- `describe`, `it`, and `expect` are available globally, so you do not need to import them.
-- Matchers such as `toBeInTheDocument()` and `toHaveAttribute()` come from `@testing-library/jest-dom` and are loaded by `src/setupTests.js`.
-- Wrap components that use `NavLink` or other router features in a `MemoryRouter` from `react-router`. See `Footer.test.jsx` for an example.
-- Test settings live in the `test` section of `vite.config.js`.
+Do not commit `node_modules/`, production build output, `.env` files, credentials, or other secrets.
 
-## Troubleshooting
+## Deployment
 
-### `npm: command not found`
+Deployment automation is planned for a later sprint. The intended release process is:
 
-Make sure Node.js was installed inside WSL, then reload the shell:
+1. Validate the frontend and backend in a shared test environment.
+2. Configure production environment variables and managed secrets.
+3. Build and deploy the React frontend and Spring Boot API.
+4. Provision PostgreSQL and cloud media storage.
+5. Configure payment and notification integrations.
+6. Run release, accessibility, security, and client-acceptance checks.
+7. Publish operating and recovery documentation for handoff.
 
-```bash
-source ~/.bashrc
-nvm use --lts
-```
+The final hosting provider, production domain, and continuous-deployment workflow will be documented when they are selected.
 
-### `npm ci` reports a lock-file error
+## Project timeline
 
-Confirm you are in the frontend folder and that `package.json` and `package-lock.json` are present:
+The roadmap is organized by sprint and based on the project backlog. Completed sprints established the user interface and accessibility baseline; planned sprints connect the application to production services.
 
-```bash
-pwd
-ls
-```
+| Sprint | Points | Key milestones | Status |
+| --- | ---: | --- | --- |
+| Sprint 1 | 25 | Development setup, public website shell, information pages, menu UI, mock product/order data, and administrator shell | Complete |
+| Sprint 2 | 38 | Customer authentication and recovery UI, product customization and cart, loyalty dashboard, stamps and streaks, checkout, order history, and favorites | Complete |
+| Sprint 3 | 23 | Core administration, loyalty/community administration, member dashboard, admin dashboard, reviews, announcements, and social calendar | Complete |
+| Sprint 4 | 44 | Accessibility and responsiveness passes, interaction tests, improved admin sign-in/navigation, and employee account management | Complete |
+| Sprint 5 | 40 | API contract, shared test environment, Spring Boot foundation, PostgreSQL, customer authentication, and role authorization | Planned |
+| Sprint 6 | 40 | Order/menu administration backend, public content API, Square integration, customization pricing, pickup scheduling, and cloud storage | Planned |
+| Sprint 7 | 42 | Email/SMS verification, payment lifecycle, order history, rewards engine, QR membership, and production product photos | Planned |
+| Sprint 8 | 42 | Stamps/check-ins, community services, favorites/preferences, notifications, customer settings, validation states, and final accessibility work | Planned |
+| Sprint 9 | 50 | Automated and release testing, client polish, full-stack integration, privacy controls, deployment, handoff, and network-failure handling | Planned |
 
-If the project has no lock file yet, run `npm install` once and commit the generated `package-lock.json` so the team can use `npm ci`.
+## Design resources
 
-### Vite says the port is already in use
+- [Interactive INSTEA prototype](https://www.figma.com/proto/MVfQPCwDE737j0Iapnbmad/INSTEA-Website-and-Application-UI?node-id=21-1186&starting-point-node-id=21%3A1186)
+- [Entity relationship diagram](docs/architecture/instea-erd.pdf)
+- [Project backlog](https://csus-team-stack190.atlassian.net/browse/INST)
 
-Use the alternate local address Vite prints, or stop the other development server with `Ctrl+C`.
+## Current limitations
 
-## Team notes
+- Frontend data and authentication are currently mocked for development and demonstration.
+- Payment entry is a non-production placeholder until Square integration is completed.
+- Store, product, event, policy, and contact content may contain temporary client-approved placeholders.
+- Production privacy, retention, monitoring, backup, and recovery procedures remain part of the deployment roadmap.
 
-- Use the Node.js version selected by `nvm` in WSL.
-- Run frontend commands from the folder containing the frontend `package.json`.
-- Commit `package-lock.json` when dependencies change.
-- Run `npm run test:run` and `npm run lint` before opening a pull request.
-- Do not commit `node_modules/`, `.env` files, API keys, or other secrets. The root `.gitignore` excludes dependencies, build output, and `.env` files; use `.env.example` to share variable names without values.
-- Backend setup is separate; this guide covers the React frontend only.
+## Team
+
+Developed by Team STACK in collaboration with INSTEA. Product decisions, requirements, and priorities are refined through sprint planning, Jira backlog review, pull-request review, and regular client feedback.
+
+## License and use
+
+This repository is a client-sponsored project and does not currently declare an open-source license. Do not reuse project code, branding, or assets outside the project without permission from the repository owners and INSTEA.
