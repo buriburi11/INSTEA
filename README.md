@@ -286,11 +286,11 @@ The roadmap is organized by sprint and based on the project backlog. Completed s
 | Sprint 2 | 38 | Customer authentication and recovery UI, product customization and cart, loyalty dashboard, stamps and streaks, checkout, order history, and favorites | Complete |
 | Sprint 3 | 23 | Core administration, loyalty/community administration, member dashboard, admin dashboard, reviews, announcements, and social calendar | Complete |
 | Sprint 4 | 44 | Accessibility and responsiveness passes, interaction tests, improved admin sign-in/navigation, and employee account management | Complete |
-| Sprint 5 | 40 | API contract, shared test environment, Spring Boot foundation, PostgreSQL, customer authentication, and role authorization | Planned |
-| Sprint 6 | 40 | Order/menu administration backend, public content API, Square integration, customization pricing, pickup scheduling, and cloud storage | Planned |
-| Sprint 7 | 42 | Email/SMS verification, payment lifecycle, order history, rewards engine, QR membership, and production product photos | Planned |
-| Sprint 8 | 42 | Stamps/check-ins, community services, favorites/preferences, notifications, customer settings, validation states, and final accessibility work | Planned |
-| Sprint 9 | 50 | Automated and release testing, client polish, full-stack integration, privacy controls, deployment, handoff, and network-failure handling | Planned |
+| Sprint 5 | 40 | API contract, shared test environment, Spring Boot foundation, PostgreSQL, customer authentication, and role authorization | Jan 24 - Feb 6 |
+| Sprint 6 | 40 | Order/menu administration backend, public content API, Square integration, customization pricing, pickup scheduling, and cloud storage | Feb 7 - Feb 20 |
+| Sprint 7 | 42 | Email/SMS verification, payment lifecycle, order history, rewards engine, QR membership, and production product photos | Feb 21 - Mar 7 |
+| Sprint 8 | 42 | Stamps/check-ins, community services, favorites/preferences, notifications, customer settings, validation states, and final accessibility work | Mar 8 - Mar 21 |
+| Sprint 9 | 50 | Automated and release testing, client polish, full-stack integration, privacy controls, deployment, handoff, and network-failure handling | Mar 22 - Apr 4 |
 
 ## Design resources
 
